@@ -13,3 +13,10 @@ test('counts decision outcomes for alerting', () => {
   assert.equal(recordRiskDecision({decision: 'REVIEW', riskScore: 61, ruleVersion: 'risk-v1', latencyMs: 9}).review, 1);
   assert.equal(recordRiskDecision({decision: 'DECLINE', riskScore: 94, ruleVersion: 'risk-v1', latencyMs: 7}).declined, 1);
 });
+
+test('buckets decision latency for alerting', () => {
+  assert.equal(recordRiskDecision({decision: 'APPROVE', riskScore: 14, ruleVersion: 'risk-v1', latencyMs: 5}).latencyBucket, 'fast');
+  assert.equal(recordRiskDecision({decision: 'APPROVE', riskScore: 14, ruleVersion: 'risk-v1', latencyMs: 30}).latencyBucket, 'normal');
+  assert.equal(recordRiskDecision({decision: 'APPROVE', riskScore: 14, ruleVersion: 'risk-v1', latencyMs: 120}).latencyBucket, 'slow');
+  assert.equal(recordRiskDecision({decision: 'APPROVE', riskScore: 14, ruleVersion: 'risk-v1', latencyMs: 900}).latencyBucket, 'critical');
+});
